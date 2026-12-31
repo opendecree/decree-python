@@ -5,7 +5,7 @@ import warnings
 
 from opendecree._generated.centralconfig.v1 import audit_service_pb2 as centralconfig_dot_v1_dot_audit__service__pb2
 
-GRPC_GENERATED_VERSION = '1.81.0'
+GRPC_GENERATED_VERSION = '1.81.2'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
