@@ -256,6 +256,12 @@ jobs:
           print(f"OK: {found[0]}")
           EOF
 
+      # Every other job installs the dev extra, which can hide a runtime
+      # dependency that pyproject.toml does not declare. This installs the wheel
+      # the way a user does.
+      - name: Install the wheel in an empty environment and import it
+        run: scripts/check-package.sh /tmp/dist/*.whl
+
   integration:
     name: Integration tests
     runs-on: ubuntu-latest
