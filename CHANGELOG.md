@@ -6,15 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0a2] - 2026-12-31
+
+### Changed
+
+- Minimum dependency versions raised: `grpcio` 1.86.0 and `googleapis-common-protos` 1.75.3
+- Proto stubs regenerated for decree v0.12.0-alpha.6
+
 ### Fixed
 
 - Importing the SDK after a clean install no longer fails with `No module named 'packaging'`.
   The server version check needs this package, and it is now declared as a dependency.
-- `SUPPORTED_SERVER_VERSION` corrected to `>=0.8.0,<1.0.0` (was `>=0.3.0,<1.0.0`). The
-  advertised minimum server version was stale — the SDK's proto stubs already target
-  v0.8.0+. README and docs updated to match. Aligns with the TypeScript SDK.
 
-## [0.3.0a1] - 2026-04-27
+### Known issues
+
+- `otel=True` fails with an `ImportError`, even with the `opendecree[otel]` extra installed.
+
+## [0.4.0a1] - 2026-06-19
+
+This version fails on import unless the `packaging` package is installed. Use 0.4.0a2 instead.
 
 ### Added
 
@@ -24,30 +34,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and `ErrorInfo` trailers
 - `description`, `value_description`, and `expected_checksum` keyword arguments on `set()` and
   `set_many()` for all sync and async client types
-- `datetime`, `dict`, `list`, and URL type coercion in value conversion (`convert.py`)
-- Dependabot configuration for automated dependency management (Python + GitHub Actions)
-- Community health: YAML bug report template and first-interaction welcome bot
-- Social preview image and PyPI downloads / repostatus badges in README
-- Codecov coverage upload and per-PR coverage reporting
+- `datetime`, `dict`, `list`, and URL type coercion when reading values
+- `otel=True` client option for OpenTelemetry tracing, with the `opendecree[otel]` extra (does not
+  work yet, see the known issues of 0.4.0a2)
+- `interceptors` client option for custom gRPC interceptors
+- `check_version` client option to check server compatibility on the first call
+- `on_callback_error` hook on watched fields
+- `RetryConfig.total_timeout` limits the total time spent across all attempts
 
 ### Changed
 
-- Proto stubs regenerated for decree v0.8.0-alpha.1 and v0.10.0-alpha.1
-- Repository migrated from personal GitHub to the [opendecree](https://github.com/opendecree) org
+- **Breaking:** `set_many()` takes a list of `FieldUpdate` objects instead of a dict
+- **Breaking:** the `ConfigValue` class is no longer exported; no method used it
+- **Breaking:** the type parameter of `get()` is now called `value_type`
 - `server_version` property replaced by `get_server_version()` method on all client classes
   (property was not async-safe)
-- CI upgraded: GitHub Actions checkout v6, setup-python v6; CodeQL migrated to advanced setup
+- `RESOURCE_EXHAUSTED` errors are now retried by default
+- Change queues of watched fields are limited to 1024 entries by default. When a queue is full,
+  the oldest entry is dropped.
+- Proto stubs regenerated for decree v0.12.0-alpha.3
 
 ### Fixed
 
+- `set()` and `set_many()` now work for fields that are not strings. The value is sent with the
+  type that matches its Python type.
+- `SUPPORTED_SERVER_VERSION` corrected to `>=0.8.0,<1.0.0` (was `>=0.3.0,<1.0.0`)
+- `__version__` now matches the installed package version
+- A field whose type changes on the server falls back to its default value instead of stopping
+  the watcher
 - Auth metadata now forwarded to `GetConfig` and `Subscribe` in `AsyncConfigWatcher`
-- Insecure Bearer tokens on TLS channels now log a warning; composite channel credentials used
+- Insecure Bearer tokens now log a warning; composite channel credentials used on TLS channels
 - Sync stream closing without an error now triggers exponential backoff before reconnect
 - `ConfigWatcher.stop()` cancels the gRPC stream to prevent thread leaks on shutdown
 - `py.typed` marker and `.pyi` stubs now included in the published wheel
-- Write operations (`set`, `set_many`, `delete`) no longer retried on `DEADLINE_EXCEEDED`
+- Writes are no longer retried on `DEADLINE_EXCEEDED`
 - Generated proto imports use absolute package paths instead of `sys.path` injection
+
+## [0.3.0a1] - 2026-04-27
+
+### Changed
+
+- Proto stubs regenerated for decree v0.10.0-alpha.1
+
+### Fixed
+
 - `spec_version` field name corrected in example seed (was `syntax`)
+
+## [0.2.0a1] - 2026-04-16
+
+### Changed
+
+- Proto stubs regenerated for decree v0.8.0-alpha.1
 
 ## [0.2.0] - 2026-04-14
 
@@ -72,6 +109,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `on_change` callbacks and `changes()` iterators on watched fields
 - Auto-reconnect with backoff on subscription stream failures
 
+[0.4.0a2]: https://github.com/opendecree/decree-python/releases/tag/v0.4.0a2
+[0.4.0a1]: https://github.com/opendecree/decree-python/releases/tag/v0.4.0a1
 [0.3.0a1]: https://github.com/opendecree/decree-python/releases/tag/v0.3.0a1
 [0.2.0]: https://github.com/opendecree/decree-python/releases/tag/v0.2.0
 [0.1.0]: https://github.com/opendecree/decree-python/releases/tag/v0.1.0
+[0.2.0a1]: https://github.com/opendecree/decree-python/releases/tag/v0.2.0a1

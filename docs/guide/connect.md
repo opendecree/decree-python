@@ -200,7 +200,7 @@ client = ConfigClient("localhost:9090", otel=True)
 Requires the optional extra:
 
 ```bash
-pip install 'opendecree[otel]'
+pip install "opendecree[otel]>=0.4.0a2"
 ```
 
 The OTel interceptor is outermost and wraps all other interceptors (including any you pass
