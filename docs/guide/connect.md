@@ -191,7 +191,7 @@ There, order is simply **OTel first, then your `interceptors`**.
 
 ## OpenTelemetry
 
-Pass `otel=True` to trace all RPCs with OpenTelemetry:
+Pass `otel=True` to trace RPCs with OpenTelemetry:
 
 ```python
 client = ConfigClient("localhost:9090", otel=True)
@@ -204,7 +204,12 @@ pip install "opendecree[otel]>=0.4.0a2"
 ```
 
 The OTel interceptor is outermost and wraps all other interceptors (including any you pass
-via `interceptors`), so every outbound RPC appears as a span in your traces.
+via `interceptors`). Every outbound RPC appears as a span in your traces, and the trace
+context is sent to the server. Spans go to the global tracer provider, so set one up in your
+application.
+
+The long-lived `Subscribe` stream of a watcher is not traced, because its span would end only
+when the watcher stops. The watcher's initial load is a normal RPC and is traced.
 
 ## Version compatibility
 

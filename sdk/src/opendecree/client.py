@@ -90,7 +90,8 @@ class ConfigClient:
                 interceptors are applied outermost (before the SDK's internal
                 auth interceptor).
             otel: When True, wire an OpenTelemetry gRPC client interceptor so
-                get/set/watch RPCs appear in your application traces. Requires
+                get and set RPCs appear in your application traces. The
+                long-lived stream of a watcher is not traced. Requires
                 ``pip install 'opendecree[otel]'``. The OTel interceptor is
                 outermost, wrapping all other interceptors.
         """
@@ -116,13 +117,8 @@ class ConfigClient:
         metadata = _build_metadata(
             subject=subject, role=role, tenant_id=tenant_id, token=metadata_token
         )
-        # OTel → user interceptors → auth interceptor (outermost first).
-        all_interceptors: list[Any] = []
-        if otel:
-            from opendecree._otel import make_sync_interceptor
-
-            all_interceptors.append(make_sync_interceptor())
-        all_interceptors.extend(interceptors or [])
+        # User interceptors → auth interceptor (outermost first).
+        all_interceptors: list[Any] = list(interceptors or [])
         if metadata:
             all_interceptors.append(AuthInterceptor(metadata))
 
@@ -133,6 +129,11 @@ class ConfigClient:
             self._channel = grpc.intercept_channel(channel, *all_interceptors)
         else:
             self._channel = channel
+        if otel:
+            from opendecree._otel import instrument_channel
+
+            # Applied last, so OTel is outermost.
+            self._channel = instrument_channel(self._channel)
         self._raw_channel = channel  # keep ref for close()
 
         cs_pb2, cs_grpc = ensure_stubs()

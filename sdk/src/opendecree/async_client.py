@@ -82,7 +82,8 @@ class AsyncConfigClient:
                 instances to inject (e.g., for logging, tracing, or metrics).
                 Passed directly to the ``grpc.aio`` channel.
             otel: When True, wire an OpenTelemetry gRPC client interceptor so
-                get/set/watch RPCs appear in your application traces. Requires
+                get and set RPCs appear in your application traces. The
+                long-lived stream of a watcher is not traced. Requires
                 ``pip install 'opendecree[otel]'``. The OTel interceptor is
                 outermost, wrapping all other interceptors.
         """

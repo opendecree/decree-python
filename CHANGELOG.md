@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.4.0a2] - 2026-12-31
+## [0.4.0a2] - 2027-01-01
 
 ### Changed
 
@@ -17,10 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Importing the SDK after a clean install no longer fails with `No module named 'packaging'`.
   The server version check needs this package, and it is now declared as a dependency.
-
-### Known issues
-
-- `otel=True` fails with an `ImportError`, even with the `opendecree[otel]` extra installed.
+- `otel=True` no longer fails with an `ImportError` when `opendecree[otel]` is installed. Get
+  and set RPCs now create spans. The long-lived stream of a watcher is not traced.
 
 ## [0.4.0a1] - 2026-06-19
 
@@ -35,8 +33,8 @@ This version fails on import unless the `packaging` package is installed. Use 0.
 - `description`, `value_description`, and `expected_checksum` keyword arguments on `set()` and
   `set_many()` for all sync and async client types
 - `datetime`, `dict`, `list`, and URL type coercion when reading values
-- `otel=True` client option for OpenTelemetry tracing, with the `opendecree[otel]` extra (does not
-  work yet, see the known issues of 0.4.0a2)
+- `otel=True` client option for OpenTelemetry tracing, with the `opendecree[otel]` extra (works
+  from 0.4.0a2)
 - `interceptors` client option for custom gRPC interceptors
 - `check_version` client option to check server compatibility on the first call
 - `on_callback_error` hook on watched fields

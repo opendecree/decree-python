@@ -44,6 +44,8 @@ dev = [
     "mypy-protobuf>=5.1.0",
     "ruff>=0.17.6",
     "grpcio-tools>=1.81.1",
+    "opentelemetry-instrumentation-grpc>=0.67b2",
+    "opentelemetry-sdk>=1.46.2",
 ]
 
 [project.urls]
@@ -74,6 +76,8 @@ select = ["E", "F", "I", "N", "UP", "B", "RUF"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
+# The package's factory functions have no type annotations.
+untyped_calls_exclude = ["opentelemetry.instrumentation.grpc"]
 
 [[tool.mypy.overrides]]
 module = "opendecree._generated.*"
