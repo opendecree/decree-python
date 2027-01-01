@@ -43,7 +43,7 @@ dev = [
     "mypy>=2.3.1",
     "mypy-protobuf>=5.1.0",
     "ruff>=0.17.6",
-    "grpcio-tools>=1.81.1",
+    "grpcio-tools>=1.81.2",
     "opentelemetry-instrumentation-grpc>=0.67b2",
     "opentelemetry-sdk>=1.46.2",
 ]
