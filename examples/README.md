@@ -18,10 +18,10 @@ The tenant ID is written to `.tenant-id` — examples read it automatically.
 
 ## Prerequisites
 
-OpenDecree is currently in alpha. Install with the `--pre` flag so pip's resolver includes pre-release versions:
+OpenDecree is currently in alpha, and pip skips alpha versions unless the command names one:
 
 ```bash
-pip install --pre opendecree
+pip install "opendecree>=0.4.0a2"
 ```
 
 For the FastAPI example, also install:

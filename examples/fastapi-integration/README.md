@@ -35,7 +35,7 @@ curl http://localhost:8000/features
 This example requires `fastapi` and `uvicorn` in addition to `opendecree`:
 
 ```bash
-pip install opendecree fastapi uvicorn
+pip install "opendecree>=0.4.0a2" fastapi uvicorn
 ```
 
 ## Next

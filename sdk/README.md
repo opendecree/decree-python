@@ -13,8 +13,11 @@ Python SDK for [OpenDecree](https://github.com/opendecree/decree) — schema-dri
 ## Install
 
 ```bash
-pip install opendecree
+pip install "opendecree>=0.4.0a2"
 ```
+
+The SDK is in alpha, and pip skips alpha versions unless the command names one.
+A plain `pip install opendecree` installs the much older 0.1.0.
 
 ## Quick Start
 
