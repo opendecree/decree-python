@@ -168,6 +168,7 @@ class TestWatchedField:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig.return_value = mock_resp
 
@@ -310,6 +311,7 @@ class TestConfigWatcher:
 
         # Mock GetConfig to return empty config.
         mock_config_resp = MagicMock()
+        mock_config_resp.config.version = 1
         mock_config_resp.config.values = []
         stub.GetConfig.return_value = mock_config_resp
 
@@ -351,6 +353,7 @@ class TestConfigWatcher:
         cv.value = types_pb2.TypedValue(string_value="42")
 
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = [cv]
         stub.GetConfig.return_value = mock_resp
 
@@ -574,6 +577,7 @@ class TestConfigWatcher:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig.return_value = mock_resp
         stub.Subscribe.return_value = iter([])
@@ -592,6 +596,7 @@ class TestConfigWatcher:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_config_resp = MagicMock()
+        mock_config_resp.config.version = 1
         mock_config_resp.config.values = []
         stub.GetConfig.return_value = mock_config_resp
 
@@ -618,6 +623,7 @@ class TestConfigWatcher:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_config_resp = MagicMock()
+        mock_config_resp.config.version = 1
         mock_config_resp.config.values = []
         stub.GetConfig.return_value = mock_config_resp
 
@@ -663,6 +669,7 @@ class TestConfigWatcher:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_config_resp = MagicMock()
+        mock_config_resp.config.version = 1
         mock_config_resp.config.values = []
         stub.GetConfig.return_value = mock_config_resp
 

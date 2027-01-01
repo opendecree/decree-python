@@ -145,6 +145,7 @@ class TestAsyncWatchedField:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig = AsyncMock(return_value=mock_resp)
 
@@ -262,6 +263,7 @@ class TestAsyncConfigWatcher:
         pb2 = MagicMock()
 
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig = AsyncMock(return_value=mock_resp)
 
@@ -316,6 +318,7 @@ class TestAsyncConfigWatcher:
         cv.value = types_pb2.TypedValue(string_value="42")
 
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = [cv]
         stub.GetConfig = AsyncMock(return_value=mock_resp)
 
@@ -459,6 +462,7 @@ class TestAsyncConfigWatcher:
         pb2 = MagicMock()
 
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig = AsyncMock(return_value=mock_resp)
 
@@ -564,6 +568,7 @@ class TestAsyncConfigWatcher:
         stub = MagicMock()
         pb2 = MagicMock()
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         stub.GetConfig = AsyncMock(return_value=mock_resp)
 

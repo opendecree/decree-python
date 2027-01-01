@@ -334,6 +334,7 @@ class TestConfigClientUnit:
 
     def test_watch_returns_context(self):
         client = self._make_client()
+        client._stub.GetConfig.return_value.config.version = 1
         ctx = client.watch("t1")
         assert ctx is not None
         with ctx as watcher:

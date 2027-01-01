@@ -32,6 +32,8 @@ from opendecree._watcher_base import (
     _RECONNECT_INITIAL,
     _RECONNECT_MAX,
     _RECONNECT_MULTIPLIER,
+    _RETRYABLE_CODES,
+    _resume_version,
     _WatchedFieldBase,
 )
 from opendecree.types import Change
@@ -146,6 +148,7 @@ class ConfigWatcher:
         self._pb2 = pb2
         self._tenant_id = tenant_id
         self._timeout = timeout
+        self._start_version: int | None = None
         self._fields: dict[str, WatchedField] = {}  # type: ignore[type-arg]
         self._thread: threading.Thread | None = None
         self._stream: grpc.Future | None = None
@@ -217,28 +220,48 @@ class ConfigWatcher:
     def __exit__(self, *exc: object) -> None:
         self.stop()
 
-    def _load_snapshot(self) -> None:
-        """Load the current config values as the initial snapshot."""
+    def _load_snapshot(self, *, reload: bool = False) -> None:
+        """Load the current config values.
+
+        With reload=True, a value that differs from the current one is a change
+        that the stream did not deliver, so it is reported like any other change.
+        """
         resp = self._stub.GetConfig(
             self._pb2.GetConfigRequest(tenant_id=self._tenant_id),
             timeout=self._timeout,
         )
         all_values = process_get_all_response(resp)
+        version = resp.config.version
+        self._start_version = _resume_version(version)
         for path, watched in self._fields.items():
-            if path in all_values:
-                watched._load_initial(all_values[path])
+            raw = all_values.get(path)
+            if not reload:
+                if raw is not None:
+                    watched._load_initial(raw)
+            elif raw != watched._raw:
+                watched._update(
+                    raw,
+                    Change(field_path=path, old_value=watched._raw, new_value=raw, version=version),
+                )
 
     def _subscribe_loop(self) -> None:
         """Background thread: subscribe to changes with auto-reconnect."""
         backoff = _RECONNECT_INITIAL
         field_paths = list(self._fields.keys())
+        reconnecting = False
 
         while not self._stop_event.is_set():
             try:
+                if reconnecting:
+                    self._load_snapshot(reload=True)
+                    if self._stop_event.is_set():
+                        return
+                reconnecting = True
                 self._stream = self._stub.Subscribe(
                     self._pb2.SubscribeRequest(
                         tenant_id=self._tenant_id,
                         field_paths=field_paths,
+                        start_version=self._start_version,
                     ),
                 )
                 backoff = _RECONNECT_INITIAL  # reset on successful connect
@@ -264,7 +287,7 @@ class ConfigWatcher:
                 if self._stop_event.is_set():
                     return
                 code = e.code()
-                if code in (grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.INTERNAL):
+                if code in _RETRYABLE_CODES:
                     jitter = random.uniform(0.5, 1.5)
                     sleep_time = backoff * jitter
                     logger.warning(
@@ -288,7 +311,12 @@ class ConfigWatcher:
         if watched is None:
             return
 
-        old_raw = typed_value_to_string(change.old_value) if change.HasField("old_value") else None
+        # Replayed changes come without the old value.
+        old_raw = (
+            typed_value_to_string(change.old_value)
+            if change.HasField("old_value")
+            else watched._raw
+        )
         new_raw = typed_value_to_string(change.new_value) if change.HasField("new_value") else None
 
         sdk_change = Change(

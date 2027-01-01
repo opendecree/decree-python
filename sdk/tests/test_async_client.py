@@ -283,6 +283,7 @@ class TestAsyncConfigClientUnit:
 
         # Mock GetConfig for initial snapshot load
         mock_resp = MagicMock()
+        mock_resp.config.version = 1
         mock_resp.config.values = []
         client._stub.GetConfig = AsyncMock(return_value=mock_resp)
 
