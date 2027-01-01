@@ -21,7 +21,8 @@ with ConfigClient("localhost:9090", subject="myapp") as client:
 The watcher:
 
 1. Loads the current config snapshot on enter
-2. Subscribes to changes via gRPC server-streaming
+2. Subscribes to changes via gRPC server-streaming, starting right after the snapshot, so no
+   change is missed in between
 3. Updates field values atomically in a background thread
 4. Auto-reconnects with exponential backoff on connection loss
 5. Stops the background thread on exit
@@ -95,6 +96,10 @@ with exponential backoff:
 - Jitter: 0.5×–1.5×
 
 During reconnection, `field.value` returns the last known value. No action needed from your code.
+
+After reconnecting, the watcher loads the current values again. If a field changed in the
+meantime, its `on_change` callbacks run and `changes()` yields one change with the latest value.
+Values that the field had in between are not reported, and `changed_by` is empty.
 
 ## Multiple tenants
 

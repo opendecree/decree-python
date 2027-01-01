@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The watchers no longer miss a change that is made while they start, between loading the current
+  values and opening the stream.
+- The watchers now load the current values again when they reconnect, and report fields that
+  changed in the meantime. Before, such a change was missed until the field changed again.
+
 ## [0.4.0a2] - 2027-01-01
 
 ### Changed

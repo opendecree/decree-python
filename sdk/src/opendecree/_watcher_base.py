@@ -6,6 +6,8 @@ import logging
 from collections.abc import Callable
 from typing import Generic, TypeVar
 
+import grpc
+
 from opendecree._convert import convert_value
 from opendecree.errors import TypeMismatchError
 
@@ -16,6 +18,23 @@ _logger = logging.getLogger("opendecree.watcher")
 _RECONNECT_INITIAL = 1.0
 _RECONNECT_MAX = 30.0
 _RECONNECT_MULTIPLIER = 2.0
+
+# DEADLINE_EXCEEDED comes from the snapshot, which is reloaded on reconnect.
+_RETRYABLE_CODES = (
+    grpc.StatusCode.UNAVAILABLE,
+    grpc.StatusCode.INTERNAL,
+    grpc.StatusCode.DEADLINE_EXCEEDED,
+)
+
+
+def _resume_version(snapshot_version: int) -> int | None:
+    """Return the version from which Subscribe must replay changes.
+
+    Without it, a change made after the snapshot and before the stream opens is
+    missed. The server rejects a start version for a tenant that has no config
+    yet, which has version 0.
+    """
+    return snapshot_version + 1 if snapshot_version > 0 else None
 
 
 class _WatchedFieldBase(Generic[T]):
@@ -34,6 +53,7 @@ class _WatchedFieldBase(Generic[T]):
         self._default = default
         self._value: T = default
         self._is_set = False
+        self._raw: str | None = None  # last raw value received from the server
         self._callbacks: list[Callable[[T, T], None]] = []
         self._on_callback_error = on_callback_error
 
@@ -57,6 +77,7 @@ class _WatchedFieldBase(Generic[T]):
     def _apply_raw(self, raw_value: str | None) -> tuple[T, T]:
         """Set _value/_is_set from a raw string. Returns (old, new). Caller must lock if needed."""
         old = self._value
+        self._raw = raw_value
         if raw_value is not None:
             try:
                 self._value = convert_value(raw_value, self._type)  # type: ignore[assignment]

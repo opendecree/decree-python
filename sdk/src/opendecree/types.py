@@ -25,7 +25,8 @@ class Change:
         old_value: Previous value as a string, or ``None`` if newly created.
         new_value: New value as a string, or ``None`` if set to null.
         version: Config version number after this change.
-        changed_by: Identity of who made the change.
+        changed_by: Identity of who made the change. Empty if the watcher found the
+            change when it reconnected.
     """
 
     field_path: str
