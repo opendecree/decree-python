@@ -17,6 +17,8 @@ RUN pip install --no-cache-dir \
     "grpcio>=1.68.0" \
     "protobuf>=6.33.6,<7" \
     "googleapis-common-protos>=1.66.0" \
+    "opentelemetry-instrumentation-grpc>=0.67b2" \
+    "opentelemetry-sdk>=1.46.2" \
     build
 
 WORKDIR /workspace

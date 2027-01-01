@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Importing the SDK after a clean install no longer fails with `No module named 'packaging'`.
   The server version check needs this package, and it is now declared as a dependency.
+- `otel=True` no longer fails with an `ImportError` when `opendecree[otel]` is installed. Get
+  and set RPCs now create spans. The long-lived stream of a watcher is not traced.
 - `SUPPORTED_SERVER_VERSION` corrected to `>=0.8.0,<1.0.0` (was `>=0.3.0,<1.0.0`). The
   advertised minimum server version was stale — the SDK's proto stubs already target
   v0.8.0+. README and docs updated to match. Aligns with the TypeScript SDK.
